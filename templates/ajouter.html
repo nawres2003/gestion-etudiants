@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titre %}Ajouter un étudiant{% endblock %}
+{% block content %}
+<div class="col-xl-8">
+  {% set d = v %}
+  {% set bouton = "Enregistrer" %}
+  {% include "_form.html" %}
+</div>
+{% endblock %}

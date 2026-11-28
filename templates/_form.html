@@ -1,0 +1,36 @@
+<form method="post" class="card-soft card-pad">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Numéro étudiant</label>
+      <input class="form-control" name="numero" placeholder="ETU005" value="{{ d.get('numero', '') }}" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Email</label>
+      <input class="form-control" type="email" name="email" placeholder="nom@exemple.com" value="{{ d.get('email', '') }}" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Nom</label>
+      <input class="form-control" name="nom" value="{{ d.get('nom', '') }}" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Prénom</label>
+      <input class="form-control" name="prenom" value="{{ d.get('prenom', '') }}" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Filière</label>
+      <select class="form-select" name="filiere" required>
+        {% for f in filieres %}<option {{ 'selected' if d.get('filiere') == f }}>{{ f }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Niveau d'études</label>
+      <select class="form-select" name="niveau" required>
+        {% for n in niveaux %}<option {{ 'selected' if d.get('niveau') == n }}>{{ n }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="d-flex gap-2 mt-4">
+    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> {{ bouton }}</button>
+    <a class="btn btn-light border" href="{{ url_for('liste') }}">Annuler</a>
+  </div>
+</form>
