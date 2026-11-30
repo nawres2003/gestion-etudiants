@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Annonces{% endblock %}{% block content %}<h2 class='mb-3'>Annonces</h2><div class='panel'>{% for x in elements %}<article class="notice"><h5>{{ x.titre }}</h5><p>{{ x.contenu }}</p><small>Public : {{ x.audience }} · {{ x.date_publication }}</small></article>{% else %}<p>Aucune annonce.</p>{% endfor %}</div>{% endblock %}

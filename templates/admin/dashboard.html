@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord · Administration{% endblock %}
+{% block heading %}Vue d'ensemble{% endblock %}
+{% block content %}
+{% set total_filiere = filieres|sum(attribute=1) if filieres else 0 %}
+<div class="dash-welcome admin-welcome">
+  <div><span class="eyebrow"><i class="bi bi-stars"></i> ESPACE ADMINISTRATEUR</span>
+    <h1>Bonjour, Administrateur <span>👋</span></h1>
+    <p>Pilotez votre établissement et suivez les principales informations académiques.</p>
+  </div>
+  <a class="welcome-action" href="{{ url_for('ajouter_etudiant') }}"><i class="bi bi-plus-lg"></i> Ajouter un étudiant</a>
+  <div class="welcome-orb orb-one"></div><div class="welcome-orb orb-two"></div>
+</div>
+
+<div class="dash-section-head"><div><span class="section-kicker">INDICATEURS CLÉS</span><h2>Vue rapide</h2></div><span class="updated-pill"><i class="bi bi-activity"></i> Données en direct</span></div>
+<div class="dash-stat-grid">
+  <article class="dash-stat stat-blue"><div class="dash-stat-top"><span>Étudiants inscrits</span><i class="bi bi-people-fill"></i></div><strong>{{ total }}</strong><small>Effectif total enregistré</small><div class="stat-decoration"><i class="bi bi-people-fill"></i></div></article>
+  <article class="dash-stat stat-violet"><div class="dash-stat-top"><span>Filières représentées</span><i class="bi bi-diagram-3-fill"></i></div><strong>{{ filieres|length }}</strong><small>Parcours académiques</small><div class="stat-decoration"><i class="bi bi-diagram-3-fill"></i></div></article>
+  <article class="dash-stat stat-teal"><div class="dash-stat-top"><span>Niveaux d'étude</span><i class="bi bi-mortarboard-fill"></i></div><strong>{{ niveaux|length }}</strong><small>Niveaux disponibles</small><div class="stat-decoration"><i class="bi bi-mortarboard-fill"></i></div></article>
+  <article class="dash-stat stat-orange"><div class="dash-stat-top"><span>Dernières inscriptions</span><i class="bi bi-person-plus-fill"></i></div><strong>{{ recents|length }}</strong><small>Derniers étudiants ajoutés</small><div class="stat-decoration"><i class="bi bi-person-plus-fill"></i></div></article>
+</div>
+
+<div class="dash-content-grid">
+  <section class="dash-panel distribution-panel">
+    <div class="panel-heading"><div><span class="section-kicker">RÉPARTITION</span><h3>Étudiants par filière</h3></div><span class="panel-icon"><i class="bi bi-bar-chart-line-fill"></i></span></div>
+    {% if filieres %}
+      <div class="progress-list">
+      {% for nom, nb in filieres %}
+        {% set pct = ((nb / total * 100)|round|int) if total else 0 %}
+        <div class="progress-item"><div class="progress-label"><span>{{ nom }}</span><b>{{ nb }} <small>({{ pct }}%)</small></b></div><div class="progress-track"><span style="width:{{ pct }}%"></span></div></div>
+      {% endfor %}
+      </div>
+    {% else %}<div class="empty-state"><i class="bi bi-bar-chart"></i><p>Aucune donnée de répartition disponible.</p></div>{% endif %}
+    <div class="panel-footnote"><i class="bi bi-info-circle"></i> Répartition calculée à partir des inscriptions enregistrées.</div>
+  </section>
+
+  <section class="dash-panel level-panel">
+    <div class="panel-heading"><div><span class="section-kicker">PARCOURS</span><h3>Répartition par niveau</h3></div><span class="panel-icon violet-icon"><i class="bi bi-layers-fill"></i></span></div>
+    {% if niveaux %}
+      <div class="level-list">
+      {% for nom, nb in niveaux %}
+        <div class="level-row"><span class="level-dot"></span><div class="level-name">{{ nom }}</div><strong>{{ nb }}</strong></div>
+      {% endfor %}
+      </div>
+    {% else %}<div class="empty-state"><i class="bi bi-mortarboard"></i><p>Aucun niveau enregistré.</p></div>{% endif %}
+    <a class="text-link" href="{{ url_for('statistiques') }}">Consulter les statistiques <i class="bi bi-arrow-right"></i></a>
+  </section>
+</div>
+
+<section class="dash-panel recent-panel">
+  <div class="panel-heading"><div><span class="section-kicker">ACTIVITÉ RÉCENTE</span><h3>Derniers étudiants inscrits</h3><p>Les cinq dernières inscriptions dans votre établissement.</p></div><a class="outline-action" href="{{ url_for('liste_etudiants') }}">Voir tous les étudiants <i class="bi bi-arrow-up-right"></i></a></div>
+  <div class="table-responsive"><table class="table dash-table align-middle"><thead><tr><th>Étudiant</th><th>Numéro</th><th>Filière</th><th>Niveau</th><th>Statut</th></tr></thead><tbody>
+  {% for e in recents %}<tr><td><div class="student-cell"><span class="student-mini-avatar">{{ e.prenom[:1]|upper }}{{ e.nom[:1]|upper }}</span><div><b>{{ e.prenom }} {{ e.nom }}</b><small>{{ e.email }}</small></div></div></td><td><span class="code-chip">{{ e.numero }}</span></td><td>{{ e.filiere }}</td><td>{{ e.niveau }}</td><td><span class="status-active"><i class="bi bi-check-circle-fill"></i> Inscrit</span></td></tr>
+  {% else %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-people"></i><p>Aucun étudiant pour le moment.</p></div></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,63 +1,66 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titre %}Dashboard{% endblock %} · Student Management System</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Gestion des étudiants{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static',filename='css/style.css') }}" rel="stylesheet">
 </head>
 <body>
-  {% set ep = request.endpoint %}
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="{{ url_for('index') }}">
-      <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
-      <span>Student<br>Management</span>
-    </a>
-    <nav>
-      <a class="nav-link-side {{ 'active' if ep == 'index' }}" href="{{ url_for('index') }}">
-        <i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-      <a class="nav-link-side {{ 'active' if ep in ('liste', 'modifier') }}" href="{{ url_for('liste') }}">
-        <i class="bi bi-people-fill"></i> Étudiants</a>
-      <a class="nav-link-side {{ 'active' if ep == 'ajouter' }}" href="{{ url_for('ajouter') }}">
-        <i class="bi bi-person-plus-fill"></i> Ajouter</a>
-      <a class="nav-link-side {{ 'active' if ep == 'statistiques' }}" href="{{ url_for('statistiques') }}">
-        <i class="bi bi-bar-chart-line-fill"></i> Statistiques</a>
-    </nav>
-    <div class="sidebar-footer">Flask · PostgreSQL · Azure<br>© 2026–2027</div>
-  </aside>
-
-  <div class="main">
-    <header class="topbar">
-      <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-icon d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('open')">
-          <i class="bi bi-list fs-5"></i></button>
-        <h1>{{ self.titre() }}</h1>
-      </div>
-      <div class="user-chip">
-        <div class="avatar sm">AD</div>
-        <span class="d-none d-sm-inline">Administrateur</span>
-      </div>
-    </header>
-
-    <div class="content">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for categorie, message in messages %}
-          <div class="alert alert-{{ categorie }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-          </div>
-        {% endfor %}
-      {% endwith %}
-      {% block content %}{% endblock %}
+{% if session.get('role') %}
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('dashboard_admin') if session.role=='admin' else (url_for('dashboard_etudiant') if session.role=='etudiant' else url_for('dashboard_enseignant')) }}"><i class="bi bi-mortarboard-fill"></i><span>Campus<span style="color:#71dce2">Flow</span></span></a>
+  <nav>
+  {% if session.role=='admin' %}
+    <small>ESPACE ADMINISTRATEUR</small>
+    <a class="{% if request.endpoint=='dashboard_admin' %}active{% endif %}" href="{{ url_for('dashboard_admin') }}"><i class="bi bi-grid-1x2-fill"></i> Tableau de bord</a>
+    <small>GESTION ACADÉMIQUE</small>
+    <a class="{% if request.endpoint=='gestion_enseignants' %}active{% endif %}" href="{{ url_for('gestion_enseignants') }}"><i class="bi bi-person-workspace"></i> Enseignants</a>
+    <a class="{% if request.endpoint in ['liste_etudiants','ajouter_etudiant','modifier_etudiant'] %}active{% endif %}" href="{{ url_for('liste_etudiants') }}"><i class="bi bi-people-fill"></i> Étudiants</a>
+    <a href="{{ url_for('ajouter_etudiant') }}"><i class="bi bi-person-plus-fill"></i> Ajouter un étudiant</a>
+    {% for m,t,ic in [('matieres','Matières','book-half'),('emplois_temps','Emplois du temps','calendar-week-fill'),('notes','Notes','clipboard2-data-fill'),('absences','Absences','calendar-x-fill')] %}
+      <a class="{% if request.view_args and request.view_args.get('module')==m %}active{% endif %}" href="{{ url_for('module_admin',module=m) }}"><i class="bi bi-{{ ic }}"></i> {{ t }}</a>
+    {% endfor %}
+    <small>COMMUNICATION</small>
+    {% for m,t,ic in [('annonces','Annonces','megaphone-fill'),('documents','Documents','folder2-open'),('reclamations','Réclamations','chat-left-text-fill')] %}
+      <a class="{% if request.view_args and request.view_args.get('module')==m %}active{% endif %}" href="{{ url_for('module_admin',module=m) }}"><i class="bi bi-{{ ic }}"></i> {{ t }}</a>
+    {% endfor %}
+    <small>PILOTAGE</small><a class="{% if request.endpoint=='statistiques' %}active{% endif %}" href="{{ url_for('statistiques') }}"><i class="bi bi-bar-chart-line-fill"></i> Statistiques</a>
+  {% elif session.role=='etudiant' %}
+    <small>MON ESPACE</small>
+    <a class="{% if request.endpoint=='dashboard_etudiant' %}active{% endif %}" href="{{ url_for('dashboard_etudiant') }}"><i class="bi bi-grid-1x2-fill"></i> Tableau de bord</a>
+    <a class="{% if request.endpoint=='profil_etudiant' %}active{% endif %}" href="{{ url_for('profil_etudiant') }}"><i class="bi bi-person-circle"></i> Mon profil</a>
+    {% for m,t,ic in [('emploi_temps','Emploi du temps','calendar-week-fill'),('matieres','Mes matières','book-half'),('notes','Mes notes','clipboard2-data-fill'),('absences','Mes absences','calendar-x-fill'),('annonces','Annonces','megaphone-fill'),('documents','Documents','folder2-open'),('reclamations','Réclamations','chat-left-text-fill')] %}
+      <a class="{% if request.view_args and request.view_args.get('module')==m %}active{% endif %}" href="{{ url_for('module_etudiant',module=m) }}"><i class="bi bi-{{ ic }}"></i> {{ t }}</a>
+    {% endfor %}
+  {% else %}
+    <small>ESPACE ENSEIGNANT</small>
+    {% for ep,et,ei in [('dashboard_enseignant','Tableau de bord','grid-1x2-fill'),('enseignant_matieres','Mes matières','book-half'),('enseignant_etudiants','Mes étudiants','people-fill'),('enseignant_notes','Gestion des notes','clipboard2-data-fill'),('enseignant_absences','Gestion des absences','calendar-x-fill'),('enseignant_emploi_temps','Emploi du temps','calendar-week-fill'),('enseignant_annonces','Annonces','megaphone-fill'),('enseignant_profil','Mon profil','person-circle')] %}
+      <a class="{% if request.endpoint==ep %}active{% endif %}" href="{{ url_for(ep) }}"><i class="bi bi-{{ ei }}"></i> {{ et }}</a>
+    {% endfor %}
+  {% endif %}
+  </nav>
+  <div class="side-bottom"><i class="bi bi-cloud-check me-1"></i> CampusFlow · Flask & PostgreSQL</div>
+</aside>
+{% endif %}
+<main class="main {% if not session.get('role') %}no-sidebar{% endif %}">
+  {% if session.get('role') %}
+  <header class="topbar">
+    <strong>{% block heading %}CampusFlow · Gestion universitaire{% endblock %}</strong>
+    <div class="topbar-user">
+      <span class="user-avatar">{{ session.get('initiales','U') }}</span>
+      <span class="user-meta"><b>{{ session.get('nom_complet') }}</b><small>{{ {'admin':'Administrateur','etudiant':'Espace étudiant','enseignant':'Enseignant'}.get(session.get('role'),'Utilisateur') }}</small></span>
+      <form method="post" action="{{ url_for('deconnexion') }}" onsubmit="return confirm('Voulez-vous vraiment vous déconnecter ?');">
+        <button class="logout-button" type="submit"><i class="bi bi-box-arrow-right"></i><span>Déconnexion</span></button>
+      </form>
     </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  {% block scripts %}{% endblock %}
-</body>
-</html>
+  </header>
+  {% endif %}
+  <section class="content">
+    {% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">{{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div>{% endfor %}{% endwith %}
+    {% block content %}{% endblock %}
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

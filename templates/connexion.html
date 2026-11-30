@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Connexion | CampusFlow{% endblock %}
+{% block heading %}CampusFlow{% endblock %}
+{% block content %}
+<div class="login-screen">
+  <section class="login-visual">
+    <div class="login-brand"><span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span><span>Campus<span>Flow</span></span></div>
+    <div class="visual-copy">
+      <span class="eyebrow"><i class="bi bi-stars"></i> PORTAIL UNIVERSITAIRE</span>
+      <h1>Votre réussite<br><span>commence ici.</span></h1>
+      <p>Un espace unique pour suivre votre parcours académique, accéder aux informations et gérer la vie universitaire en toute simplicité.</p>
+      <div class="visual-points">
+        <div><i class="bi bi-shield-check"></i><span>Accès sécurisé</span></div>
+        <div><i class="bi bi-lightning-charge"></i><span>Informations en temps réel</span></div>
+        <div><i class="bi bi-grid-1x2"></i><span>Un espace adapté à votre profil</span></div>
+      </div>
+    </div>
+    <div class="visual-footer"><span>© {{ now_year if now_year is defined else '2026' }} CampusFlow</span><span>Apprendre · Progresser · Réussir</span></div>
+    <div class="visual-orb orb-one"></div><div class="visual-orb orb-two"></div>
+  </section>
+
+  <section class="login-area">
+    <div class="login-heading">
+      <span class="mobile-brand"><i class="bi bi-mortarboard-fill"></i> Campus<span>Flow</span></span>
+      <span class="welcome-tag">BON RETOUR</span>
+      <h2>Connectez-vous</h2>
+      <p>Choisissez votre espace pour continuer.</p>
+    </div>
+
+    <div class="auth-card admin-auth">
+      <div class="auth-card-heading">
+        <span class="auth-icon admin-icon"><i class="bi bi-person-lock"></i></span>
+        <div><h3>Espace administrateur</h3><p>Gestion et administration du campus</p></div>
+      </div>
+      <form method="post" action="{{ url_for('login_admin') }}">
+        <label for="admin-identifiant">Identifiant</label>
+        <div class="input-with-icon"><i class="bi bi-person"></i><input id="admin-identifiant" class="form-control" name="identifiant" placeholder="Votre identifiant" autocomplete="username" required></div>
+        <label for="admin-password">Mot de passe</label>
+        <div class="input-with-icon password-field"><i class="bi bi-lock"></i><input id="admin-password" class="form-control" type="password" name="mot_de_passe" placeholder="Votre mot de passe" autocomplete="current-password" required><button class="password-toggle" type="button" data-target="admin-password" aria-label="Afficher le mot de passe"><i class="bi bi-eye"></i></button></div>
+        <button class="auth-submit admin-submit" type="submit">Accéder à l'administration <i class="bi bi-arrow-right"></i></button>
+      </form>
+    </div>
+
+    <div class="auth-divider"><span>OU</span></div>
+
+    <div class="auth-card student-auth">
+      <div class="auth-card-heading">
+        <span class="auth-icon student-icon"><i class="bi bi-backpack2"></i></span>
+        <div><h3>Espace étudiant</h3><p>Consultez votre parcours et vos services</p></div>
+      </div>
+      <form method="post" action="{{ url_for('login_etudiant') }}">
+        <label for="student-number">Numéro étudiant</label>
+        <div class="input-with-icon"><i class="bi bi-card-text"></i><input id="student-number" class="form-control" name="numero" placeholder="Ex. : ETU2026001" autocomplete="username" required></div>
+        <label for="student-email">Adresse e-mail</label>
+        <div class="input-with-icon"><i class="bi bi-envelope"></i><input id="student-email" class="form-control" type="email" name="email" placeholder="nom@exemple.com" autocomplete="email" required></div>
+        <button class="auth-submit student-submit" type="submit">Accéder à mon espace <i class="bi bi-arrow-right"></i></button>
+      </form>
+    </div>
+    <div class="auth-divider"><span>OU</span></div>
+    <div class="auth-card teacher-auth">
+      <div class="auth-card-heading"><span class="auth-icon teacher-icon"><i class="bi bi-person-workspace"></i></span><div><h3>Espace enseignant</h3><p>Gestion des cours, notes et absences</p></div></div>
+      <form method="post" action="{{ url_for('login_enseignant') }}">
+        <label for="teacher-login">Identifiant enseignant</label><div class="input-with-icon"><i class="bi bi-person"></i><input id="teacher-login" class="form-control" name="identifiant" autocomplete="username" placeholder="Votre identifiant" required></div>
+        <label for="teacher-password">Mot de passe</label><div class="input-with-icon password-field"><i class="bi bi-lock"></i><input id="teacher-password" class="form-control" type="password" name="mot_de_passe" autocomplete="current-password" placeholder="Votre mot de passe" required><button class="password-toggle" type="button" data-target="teacher-password" aria-label="Afficher le mot de passe"><i class="bi bi-eye"></i></button></div>
+        <button class="auth-submit teacher-submit" type="submit">Accéder à mon espace <i class="bi bi-arrow-right"></i></button>
+      </form>
+    </div>
+    <p class="login-help"><i class="bi bi-info-circle"></i> Besoin d'aide ? Contactez l'administration de votre établissement.</p>
+  </section>
+</div>
+<script>
+document.querySelectorAll('.password-toggle').forEach(button => {
+  button.addEventListener('click', () => {
+    const input = document.getElementById(button.dataset.target);
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    button.innerHTML = visible ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    button.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+  });
+});
+</script>
+{% endblock %}

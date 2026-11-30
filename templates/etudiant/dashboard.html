@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Mon tableau de bord · CampusFlow{% endblock %}
+{% block heading %}Mon espace étudiant{% endblock %}
+{% block content %}
+{% set moyenne = ((notes|sum(attribute='note') / (notes|length))|round(2)) if notes else 0 %}
+<div class="dash-welcome student-welcome">
+  <div><span class="eyebrow"><i class="bi bi-sun-fill"></i> VOTRE ESPACE CAMPUSFLOW</span>
+    <h1>Bonjour {{ e.prenom }} <span>👋</span></h1>
+    <p>Retrouvez ici l'essentiel de votre vie universitaire, en un seul endroit.</p>
+    <div class="student-tags"><span><i class="bi bi-diagram-3"></i> {{ e.filiere }}</span><span><i class="bi bi-mortarboard"></i> {{ e.niveau }}</span><span><i class="bi bi-person-badge"></i> {{ e.numero }}</span></div>
+  </div><div class="student-welcome-art"><div class="art-circle"><i class="bi bi-mortarboard-fill"></i></div><span class="art-spark spark-a">✦</span><span class="art-spark spark-b">✧</span></div>
+</div>
+
+<div class="dash-section-head"><div><span class="section-kicker">VOTRE SUIVI</span><h2>Résumé académique</h2></div><a class="text-link" href="{{ url_for('profil_etudiant') }}">Mon profil <i class="bi bi-arrow-right"></i></a></div>
+<div class="dash-stat-grid student-stat-grid">
+  <article class="dash-stat stat-blue"><div class="dash-stat-top"><span>Notes enregistrées</span><i class="bi bi-journal-check"></i></div><strong>{{ notes|length }}</strong><small>Évaluations disponibles</small><div class="stat-decoration"><i class="bi bi-journal-check"></i></div></article>
+  <article class="dash-stat stat-teal"><div class="dash-stat-top"><span>Moyenne actuelle</span><i class="bi bi-graph-up-arrow"></i></div><strong>{{ '%.2f'|format(moyenne) }}<em>/20</em></strong><small>Sur les notes publiées</small><div class="stat-decoration"><i class="bi bi-graph-up-arrow"></i></div></article>
+  <article class="dash-stat stat-orange"><div class="dash-stat-top"><span>Absences</span><i class="bi bi-calendar2-x-fill"></i></div><strong>{{ absences|length }}</strong><small>Enregistrements d'absence</small><div class="stat-decoration"><i class="bi bi-calendar2-x-fill"></i></div></article>
+  <article class="dash-stat stat-violet"><div class="dash-stat-top"><span>Annonces récentes</span><i class="bi bi-megaphone-fill"></i></div><strong>{{ annonces|length }}</strong><small>Communications disponibles</small><div class="stat-decoration"><i class="bi bi-megaphone-fill"></i></div></article>
+</div>
+
+<div class="student-shortcuts">
+  <a href="{{ url_for('module_etudiant',module='emploi_temps') }}"><span class="shortcut-icon shortcut-blue"><i class="bi bi-calendar-week-fill"></i></span><span><b>Mon emploi du temps</b><small>Consulter les cours</small></span><i class="bi bi-arrow-up-right shortcut-arrow"></i></a>
+  <a href="{{ url_for('module_etudiant',module='notes') }}"><span class="shortcut-icon shortcut-teal"><i class="bi bi-clipboard2-data-fill"></i></span><span><b>Mes résultats</b><small>Voir mes notes</small></span><i class="bi bi-arrow-up-right shortcut-arrow"></i></a>
+  <a href="{{ url_for('module_etudiant',module='reclamations') }}"><span class="shortcut-icon shortcut-violet"><i class="bi bi-chat-left-text-fill"></i></span><span><b>Mes réclamations</b><small>Contacter l'administration</small></span><i class="bi bi-arrow-up-right shortcut-arrow"></i></a>
+</div>
+
+<section class="dash-panel announcements-panel">
+  <div class="panel-heading"><div><span class="section-kicker">RESTER INFORMÉ</span><h3>Dernières annonces</h3><p>Les informations et communications de votre établissement.</p></div><a class="outline-action" href="{{ url_for('module_etudiant',module='annonces') }}">Toutes les annonces <i class="bi bi-arrow-up-right"></i></a></div>
+  <div class="announcement-list">
+  {% for a in annonces %}<article class="announcement-item"><span class="announcement-icon"><i class="bi bi-megaphone-fill"></i></span><div class="announcement-copy"><b>{{ a.titre }}</b><p>{{ a.contenu }}</p><small><i class="bi bi-clock"></i> {{ a.date_publication }}</small></div></article>
+  {% else %}<div class="empty-state"><i class="bi bi-megaphone"></i><p>Aucune annonce disponible pour le moment.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
